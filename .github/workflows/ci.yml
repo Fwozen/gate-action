@@ -1,0 +1,30 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      # The full suite includes the SPEC-required case: a 503 from the API aborts the gate.
+      - run: bash test/test.sh
+  self-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: gate against a mock (fail-closed on 503)
+        id: gate
+        continue-on-error: true
+        uses: ./
+        with:
+          token: fwz_test_ci
+          api-url: http://127.0.0.1:1 # unreachable — must fail closed
+      - name: assert the gate failed closed
+        run: |
+          test "${{ steps.gate.outcome }}" = "failure"
+          test "${{ steps.gate.outputs.frozen }}" = "true"

@@ -1,0 +1,65 @@
+name: 'Fwozen Deploy Gate'
+description: >-
+  Stop a deploy while a Fwozen freeze is active. Fails closed: if the freeze state cannot be
+  determined, the gate treats the target as frozen.
+author: 'Fwozen'
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  token:
+    description: 'Fwozen API key (fwz_…) with freeze:read scope. Store it in a secret.'
+    required: true
+  repo:
+    description: 'owner/name to check. Defaults to the current repository.'
+    required: false
+    default: ${{ github.repository }}
+  branch:
+    description: 'Branch to check. Defaults to the org/repo-wide answer when omitted.'
+    required: false
+    default: ''
+  pr-number:
+    description: 'Optional PR number, reported back for exception visibility (never changes the decision).'
+    required: false
+    default: ''
+  fail-on-frozen:
+    description: 'Fail the job when frozen. Set false to only export outputs.'
+    required: false
+    default: 'true'
+  api-url:
+    description: 'Fwozen API origin.'
+    required: false
+    default: 'https://api.fwozen.com'
+  fail-open:
+    description: >-
+      DANGEROUS: treat an unreachable or erroring API as thawed. The default (false) fails closed —
+      any non-2xx, timeout, or missing Fwozen-Frozen header counts as frozen.
+    required: false
+    default: 'false'
+
+outputs:
+  frozen:
+    description: '"true" or "false" — whether deploys are blocked.'
+    value: ${{ steps.gate.outputs.frozen }}
+  reason:
+    description: 'The freeze reason, when frozen.'
+    value: ${{ steps.gate.outputs.reason }}
+  thaws-at:
+    description: 'ISO instant the freeze ends, when known.'
+    value: ${{ steps.gate.outputs.thaws-at }}
+
+runs:
+  using: 'composite'
+  steps:
+    - id: gate
+      shell: bash
+      env:
+        FWOZEN_TOKEN: ${{ inputs.token }}
+        FWOZEN_REPO: ${{ inputs.repo }}
+        FWOZEN_BRANCH: ${{ inputs.branch }}
+        FWOZEN_PR_NUMBER: ${{ inputs.pr-number }}
+        FWOZEN_FAIL_ON_FROZEN: ${{ inputs.fail-on-frozen }}
+        FWOZEN_API_URL: ${{ inputs.api-url }}
+        FWOZEN_FAIL_OPEN: ${{ inputs.fail-open }}
+      run: bash "${{ github.action_path }}/gate.sh"
