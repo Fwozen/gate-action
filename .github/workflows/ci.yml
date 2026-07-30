@@ -9,14 +9,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       # The full suite includes the SPEC-required case: a 503 from the API aborts the gate.
       - run: bash test/test.sh
   self-check:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: gate against a mock (fail-closed on 503)
         id: gate
         continue-on-error: true
