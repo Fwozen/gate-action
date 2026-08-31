@@ -76,3 +76,5 @@ Composite + bash + curl means zero install time, zero dependencies, and identica
 every runner OS with bash and python3 (used only to parse the JSON body for outputs). The core
 logic lives in [`gate.sh`](./gate.sh) and is tested against a mock server in [`test/`](./test) —
 including the required "a 503 aborts the gate" case — without needing GitHub Actions.
+
+<!-- freeze-drill: temporary test PR, will be closed without merging -->
